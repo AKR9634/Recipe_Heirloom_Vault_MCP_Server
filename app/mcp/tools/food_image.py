@@ -88,8 +88,6 @@ async def image_url_to_data_url(image_url: str) -> str:
 def _create_openrouter_client() -> OpenAI:
     settings = get_settings()
 
-    print("API KEY PRESENT:", bool(settings.openrouter_api_key))
-
     if not settings.openrouter_api_key:
         raise ValueError("OPENROUTER_API_KEY is not configured")
 
@@ -102,8 +100,6 @@ def _create_openrouter_client() -> OpenAI:
 def _call_food_analysis_model_sync(image_data_url: str) -> str:
     settings = get_settings()
     client = _create_openrouter_client()
-
-    print("MODEL:", settings.food_analysis_model)
 
     response = client.chat.completions.create(
         model=settings.food_analysis_model,
@@ -122,8 +118,6 @@ def _call_food_analysis_model_sync(image_data_url: str) -> str:
 
     content = response.choices[0].message.content
 
-    print("CONTENT: ", content)
-    
     if not content or not content.strip():
         raise ValueError("Model returned an empty response")
 
@@ -276,8 +270,6 @@ async def run_food_image_analysis(image_path: str | None = None, image_url: str 
     except ValueError as exc:
         return {"status": "error", "message": str(exc)}
     except RuntimeError as exc:
-        print("\nRUNTIME ERROR:")
-        print(exc)
         return {"status": "error", "message": str(exc)}
 
     try:

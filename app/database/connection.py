@@ -9,7 +9,12 @@ async def init_pool(database_url: str, *, min_size: int = 2, max_size: int = 10)
     if _pool is not None:
         return _pool
 
-    _pool = await asyncpg.create_pool(database_url, min_size=min_size, max_size=max_size)
+    _pool = await asyncpg.create_pool(
+        database_url,
+        min_size=min_size,
+        max_size=max_size,
+        statement_cache_size=0,  # required for Supabase transaction pooler (pgbouncer)
+    )
     return _pool
 
 
