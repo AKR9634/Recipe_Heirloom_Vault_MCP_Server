@@ -4,6 +4,7 @@ from functools import lru_cache
 
 from langchain_core.messages import HumanMessage
 from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
+from langchain_openrouter import ChatOpenRouter
 
 from app.config.settings import get_settings
 
@@ -67,18 +68,15 @@ def build_recipe_story_prompt(
 
 
 @lru_cache
-def get_story_model() -> ChatHuggingFace:
+def get_story_model() -> ChatOpenRouter:
     settings = get_settings()
 
-    if settings.huggingfacehub_api_token:
-        os.environ.setdefault("HUGGINGFACEHUB_API_TOKEN", settings.huggingfacehub_api_token)
-        os.environ.setdefault("HF_TOKEN", settings.huggingfacehub_api_token)
-
-    llm = HuggingFaceEndpoint(
-        repo_id=STORY_MODEL_REPO,
-        task="text-generation",
+    model = ChatOpenRouter(
+        model="nvidia/nemotron-3.5-lightning:free",
+        api_key=settings.openrouter_api_key
     )
-    return ChatHuggingFace(llm=llm)
+
+    return model
 
 
 def _generate_story_sync(prompt: str) -> str:

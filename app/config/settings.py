@@ -14,7 +14,8 @@ class Settings(BaseSettings):
     huggingface_embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     huggingfacehub_api_token: str = ""
     openrouter_api_key: str = ""
-    food_analysis_model: str = "qwen/qwen2.5-vl-72b-instruct"
+    food_analysis_model: str = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+    nvidia_api_key: str= ""
 
 
 @lru_cache

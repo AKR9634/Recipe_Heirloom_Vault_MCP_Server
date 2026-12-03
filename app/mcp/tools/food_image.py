@@ -3,9 +3,8 @@ import base64
 import json
 import httpx
 from pathlib import Path
-
 from fastmcp import FastMCP
-from openai import OpenAI
+from langchain_nvidia_ai_endpoints import ChatNVIDIA
 
 from app.config.settings import get_settings
 from app.mcp.tools.recipes import create_recipe_with_embedding
@@ -85,15 +84,13 @@ async def image_url_to_data_url(image_url: str) -> str:
     return f"data:{content_type};base64,{encoded}"
 
 
-def _create_openrouter_client() -> OpenAI:
+def _create_openrouter_client() -> ChatNVIDIA:
     settings = get_settings()
 
-    if not settings.openrouter_api_key:
-        raise ValueError("OPENROUTER_API_KEY is not configured")
-
-    return OpenAI(
-        base_url=OPENROUTER_BASE_URL,
-        api_key=settings.openrouter_api_key,
+    return ChatNVIDIA(
+        model=settings.food_analysis_model,
+        api_key=settings.nvidia_api_key,
+        max_tokens=2000,
     )
 
 
@@ -101,9 +98,8 @@ def _call_food_analysis_model_sync(image_data_url: str) -> str:
     settings = get_settings()
     client = _create_openrouter_client()
 
-    response = client.chat.completions.create(
-        model=settings.food_analysis_model,
-        messages=[
+    response = client.invoke(
+        input=[
             {
                 "role": "user",
                 "content": [
@@ -112,11 +108,9 @@ def _call_food_analysis_model_sync(image_data_url: str) -> str:
                 ],
             }
         ],
-        temperature=0.2,
-        max_tokens=1000,
     )
 
-    content = response.choices[0].message.content
+    content = response.content
 
     if not content or not content.strip():
         raise ValueError("Model returned an empty response")
