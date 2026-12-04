@@ -3,7 +3,6 @@ import os
 from functools import lru_cache
 
 from langchain_core.messages import HumanMessage
-from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
 from langchain_openrouter import ChatOpenRouter
 
 from app.config.settings import get_settings

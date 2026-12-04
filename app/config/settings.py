@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     openrouter_api_key: str = ""
     food_analysis_model: str = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
     nvidia_api_key: str= ""
+    openrouter_embedding_model: str = "nvidia/nemotron-3.5-embed-1b:free"
 
 
 @lru_cache
